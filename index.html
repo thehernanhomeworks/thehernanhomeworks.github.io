@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verdadero o Falso: ¡Cuidemos la naturaleza!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cielo1:#8FE3FF;
+    --cielo2:#4FC3F7;
+    --pasto1:#9CD867;
+    --pasto2:#5DA83C;
+    --sol:#FFCE45;
+    --sol-borde:#F4A100;
+    --hoja:#3FA34D;
+    --hoja-osc:#2C7A38;
+    --verdadero:#4CC96A;
+    --verdadero-osc:#2E9E4A;
+    --falso:#FF8A5B;
+    --falso-osc:#E85A2A;
+    --tierra:#8B5A2B;
+    --tarjeta:#FFFDF6;
+    --texto:#2B4A2F;
+    --sombra: rgba(43,74,47,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Nunito', sans-serif;
+    color:var(--texto);
+    background:
+      radial-gradient(circle at 85% 8%, #FFE9A8 0%, rgba(255,233,168,0) 22%),
+      linear-gradient(180deg, var(--cielo1) 0%, var(--cielo2) 45%, var(--pasto1) 46%, var(--pasto2) 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* Nubes decorativas */
+  .nube{
+    position:absolute;
+    background:#fff;
+    border-radius:50px;
+    opacity:0.9;
+    filter:drop-shadow(0 4px 0 rgba(255,255,255,0.4));
+  }
+  .nube::before, .nube::after{
+    content:"";
+    position:absolute;
+    background:#fff;
+    border-radius:50%;
+  }
+  .n1{ width:90px; height:34px; top:6%; left:6%; }
+  .n1::before{ width:50px; height:50px; top:-26px; left:8px; }
+  .n1::after{ width:36px; height:36px; top:-18px; left:46px; }
+  .n2{ width:120px; height:40px; top:14%; right:8%; }
+  .n2::before{ width:60px; height:60px; top:-32px; left:14px; }
+  .n2::after{ width:44px; height:44px; top:-20px; left:62px; }
+  .n3{ width:70px; height:26px; top:4%; left:42%; }
+  .n3::before{ width:38px; height:38px; top:-20px; left:8px; }
+
+  .sol{
+    position:absolute; top:5%; right:6%;
+    width:70px; height:70px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #FFE9A8, var(--sol) 60%, var(--sol-borde) 100%);
+    box-shadow:0 0 0 8px rgba(255,206,69,0.25);
+    animation: girar 12s linear infinite;
+  }
+  @keyframes girar{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+
+  .app{
+    width:100%;
+    max-width:620px;
+    z-index:2;
+  }
+
+  .marco{
+    background:var(--tarjeta);
+    border-radius:32px;
+    box-shadow: 0 18px 0 var(--sombra), 0 22px 40px rgba(0,0,0,0.18);
+    border:6px solid #fff;
+    outline:6px solid var(--hoja);
+    padding:22px 22px 26px;
+    position:relative;
+  }
+
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    text-align:center;
+    font-size:1.7rem;
+    margin:2px 0 4px;
+    color:var(--hoja-osc);
+    text-shadow: 2px 2px 0 #fff;
+    line-height:1.15;
+  }
+  .subtitulo{
+    text-align:center;
+    font-weight:700;
+    color:var(--pasto2);
+    margin:0 0 14px;
+    font-size:0.98rem;
+  }
+
+  /* Mascota */
+  .mascota-wrap{
+    display:flex;
+    justify-content:center;
+    margin-bottom:6px;
+  }
+  #mascota{ width:110px; height:110px; transition: transform .25s ease; }
+  .rebota #mascota{ animation: rebote .5s ease; }
+  @keyframes rebote{
+    0%{transform:translateY(0) rotate(0deg);}
+    30%{transform:translateY(-14px) rotate(-6deg);}
+    60%{transform:translateY(0) rotate(4deg);}
+    100%{transform:translateY(0) rotate(0deg);}
+  }
+  .tiembla #mascota{ animation: temblor .5s ease; }
+  @keyframes temblor{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-8px) rotate(-3deg);}
+    40%{transform:translateX(8px) rotate(3deg);}
+    60%{transform:translateX(-6px) rotate(-2deg);}
+    80%{transform:translateX(6px) rotate(2deg);}
+  }
+
+  /* Barra de progreso */
+  .progreso-fila{
+    display:flex; align-items:center; gap:10px; margin-bottom:16px;
+  }
+  .progreso-track{
+    flex:1;
+    height:16px;
+    background:#E6F5D9;
+    border-radius:20px;
+    border:3px solid var(--pasto2);
+    overflow:hidden;
+  }
+  .progreso-relleno{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--hoja), var(--pasto1));
+    border-radius:20px;
+    transition: width .5s ease;
+  }
+  .puntaje-pill{
+    background:var(--sol);
+    border:3px solid var(--sol-borde);
+    color:#6B4600;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    padding:4px 12px;
+    border-radius:20px;
+    font-size:0.95rem;
+    white-space:nowrap;
+  }
+
+  /* Tarjeta de pregunta */
+  .tarjeta-pregunta{
+    background:#F3FBEA;
+    border:4px dashed var(--pasto2);
+    border-radius:24px;
+    padding:22px 16px 20px;
+    text-align:center;
+    margin-bottom:18px;
+    min-height:170px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+  }
+  .numero-pregunta{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    color:var(--pasto2);
+    font-size:0.9rem;
+  }
+  .icono-pregunta{
+    font-size:3.4rem;
+    line-height:1;
+    filter: drop-shadow(0 4px 3px rgba(0,0,0,0.15));
+  }
+  .texto-pregunta{
+    font-family:'Baloo 2', sans-serif;
+    font-size:1.28rem;
+    font-weight:700;
+    color:var(--texto);
+    max-width:440px;
+  }
+
+  /* Botones */
+  .botones-fila{
+    display:flex;
+    gap:14px;
+    margin-bottom:6px;
+  }
+  .btn-respuesta{
+    flex:1;
+    font-family:'Baloo 2', sans-serif;
+    font-size:1.25rem;
+    font-weight:800;
+    color:#fff;
+    padding:20px 10px;
+    border-radius:22px;
+    border:none;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+    box-shadow: 0 8px 0 rgba(0,0,0,0.18);
+    transition: transform .08s ease, box-shadow .08s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-respuesta .emoji-btn{ font-size:1.8rem; }
+  .btn-respuesta:active{
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.18);
+  }
+  .btn-verdadero{ background: linear-gradient(180deg, #63DA80, var(--verdadero-osc)); }
+  .btn-falso{ background: linear-gradient(180deg, #FFA478, var(--falso-osc)); }
+  .btn-respuesta:disabled{ opacity:0.55; cursor:default; }
+  .btn-respuesta:disabled:active{ transform:none; box-shadow: 0 8px 0 rgba(0,0,0,0.18); }
+
+  /* Retroalimentación */
+  .retro{
+    margin-top:16px;
+    border-radius:22px;
+    padding:16px 18px;
+    display:none;
+    align-items:flex-start;
+    gap:12px;
+    font-weight:700;
+    animation: aparecer .3s ease;
+  }
+  @keyframes aparecer{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  .retro.mostrar{ display:flex; }
+  .retro-correcta{ background:#E3F8E5; border:3px solid var(--verdadero-osc); }
+  .retro-incorrecta{ background:#FFEDE3; border:3px solid var(--falso-osc); }
+  .retro-icono{ font-size:2rem; }
+  .retro-texto .titulo-retro{
+    font-family:'Baloo 2', sans-serif;
+    font-size:1.15rem;
+    display:block;
+    margin-bottom:2px;
+  }
+  .retro-correcta .titulo-retro{ color:var(--verdadero-osc); }
+  .retro-incorrecta .titulo-retro{ color:var(--falso-osc); }
+  .retro-texto p{ margin:0; color:var(--texto); font-weight:600; font-size:0.98rem; }
+
+  .btn-siguiente{
+    display:none;
+    margin:18px auto 0;
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:1.1rem;
+    color:#fff;
+    background:linear-gradient(180deg, #6FC7F2, #2E9ED9);
+    border:none;
+    padding:12px 34px;
+    border-radius:20px;
+    cursor:pointer;
+    box-shadow:0 6px 0 #1E7EAF;
+  }
+  .btn-siguiente:active{ transform:translateY(4px); box-shadow:0 2px 0 #1E7EAF; }
+  .btn-siguiente.mostrar{ display:block; }
+
+  /* Pantalla final */
+  .pantalla-final{ display:none; text-align:center; }
+  .pantalla-final.mostrar{ display:block; }
+  .pantalla-juego.oculto{ display:none; }
+
+  .estrellas{ font-size:2.6rem; margin:6px 0 10px; }
+  .estrellas span{ display:inline-block; filter: grayscale(1) opacity(0.35); }
+  .estrellas span.activa{ filter:none; animation: pop .4s ease; }
+  @keyframes pop{ 0%{transform:scale(0);} 70%{transform:scale(1.25);} 100%{transform:scale(1);} }
+
+  .puntaje-final{
+    font-family:'Baloo 2', sans-serif;
+    font-size:1.5rem;
+    color:var(--hoja-osc);
+    margin:6px 0 4px;
+  }
+  .mensaje-final{
+    background:#F3FBEA;
+    border:3px dashed var(--pasto2);
+    border-radius:20px;
+    padding:16px;
+    font-weight:700;
+    color:var(--texto);
+    margin:14px 0;
+    font-size:1.02rem;
+  }
+  .btn-reiniciar{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:800;
+    font-size:1.1rem;
+    color:#fff;
+    background:linear-gradient(180deg, #63DA80, var(--verdadero-osc));
+    border:none;
+    padding:13px 30px;
+    border-radius:20px;
+    cursor:pointer;
+    box-shadow:0 6px 0 var(--verdadero-osc);
+    margin-top:6px;
+  }
+  .btn-reiniciar:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--verdadero-osc); }
+
+  .pasto-decor{
+    position:absolute;
+    bottom:-6px; left:0; right:0;
+    height:14px;
+    background:repeating-linear-gradient(90deg, var(--hoja) 0 10px, var(--hoja-osc) 10px 20px);
+    border-radius:0 0 26px 26px;
+    opacity:0.5;
+  }
+
+  @media (max-width:420px){
+    h1{ font-size:1.35rem; }
+    .icono-pregunta{ font-size:2.6rem; }
+    .texto-pregunta{ font-size:1.08rem; }
+    .btn-respuesta{ font-size:1.05rem; padding:16px 6px; }
+    .marco{ padding:16px 14px 20px; border-radius:26px; }
+  }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0,0,0,0); white-space:nowrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="nube n1"></div>
+<div class="nube n2"></div>
+<div class="nube n3"></div>
+<div class="sol"></div>
+
+<div class="app">
+  <div class="marco" id="marco">
+
+    <h1>🌱 Verdadero o Falso 🌱</h1>
+    <p class="subtitulo">¡Cuidemos la naturaleza!</p>
+
+    <div class="mascota-wrap">
+      <svg id="mascota" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- tronco -->
+        <rect x="88" y="140" width="24" height="45" rx="8" fill="#8B5A2B"/>
+        <!-- copa -->
+        <circle cx="100" cy="95" r="72" fill="#4CAF50"/>
+        <circle cx="60" cy="80" r="34" fill="#5DBA5F"/>
+        <circle cx="140" cy="80" r="34" fill="#5DBA5F"/>
+        <circle cx="100" cy="55" r="38" fill="#66C766"/>
+        <!-- cara -->
+        <g id="cara-normal">
+          <ellipse cx="80" cy="100" rx="8" ry="11" fill="#2B4A2F"/>
+          <ellipse cx="120" cy="100" rx="8" ry="11" fill="#2B4A2F"/>
+          <path d="M78 128 Q100 145 122 128" stroke="#2B4A2F" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <circle cx="65" cy="118" r="8" fill="#FF9E80" opacity="0.6"/>
+          <circle cx="135" cy="118" r="8" fill="#FF9E80" opacity="0.6"/>
+        </g>
+        <g id="cara-feliz" style="display:none">
+          <path d="M70 98 Q80 88 90 98" stroke="#2B4A2F" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M110 98 Q120 88 130 98" stroke="#2B4A2F" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M72 122 Q100 155 128 122" stroke="#2B4A2F" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="65" cy="115" r="9" fill="#FF9E80" opacity="0.7"/>
+          <circle cx="135" cy="115" r="9" fill="#FF9E80" opacity="0.7"/>
+        </g>
+        <g id="cara-triste" style="display:none">
+          <ellipse cx="80" cy="102" rx="7" ry="10" fill="#2B4A2F"/>
+          <ellipse cx="120" cy="102" rx="7" ry="10" fill="#2B4A2F"/>
+          <path d="M78 138 Q100 122 122 138" stroke="#2B4A2F" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M68 88 L82 94" stroke="#2B4A2F" stroke-width="4" stroke-linecap="round"/>
+          <path d="M132 88 L118 94" stroke="#2B4A2F" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g id="cara-genial" style="display:none">
+          <path d="M68 96 Q80 82 92 96" stroke="#2B4A2F" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M108 96 Q120 82 132 96" stroke="#2B4A2F" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path d="M68 118 Q100 160 132 118" stroke="#2B4A2F" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <circle cx="60" cy="112" r="10" fill="#FF9E80" opacity="0.8"/>
+          <circle cx="140" cy="112" r="10" fill="#FF9E80" opacity="0.8"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- PANTALLA DE JUEGO -->
+    <div class="pantalla-juego" id="pantallaJuego">
+
+      <div class="progreso-fila">
+        <div class="progreso-track">
+          <div class="progreso-relleno" id="progresoRelleno"></div>
+        </div>
+        <div class="puntaje-pill">⭐ <span id="puntajeActual">0</span></div>
+      </div>
+
+      <div class="tarjeta-pregunta">
+        <div class="numero-pregunta" id="numeroPregunta">Pregunta 1 de 15</div>
+        <div class="icono-pregunta" id="iconoPregunta">🗑️</div>
+        <div class="texto-pregunta" id="textoPregunta">Tirar basura al río</div>
+      </div>
+
+      <div class="botones-fila">
+        <button class="btn-respuesta btn-verdadero" id="btnVerdadero">
+          <span class="emoji-btn">✅</span> VERDADERO
+        </button>
+        <button class="btn-respuesta btn-falso" id="btnFalso">
+          <span class="emoji-btn">❌</span> FALSO
+        </button>
+      </div>
+
+      <div class="retro" id="retro">
+        <div class="retro-icono" id="retroIcono">🎉</div>
+        <div class="retro-texto">
+          <span class="titulo-retro" id="retroTitulo">¡Excelente!</span>
+          <p id="retroExplicacion">Explicación aquí.</p>
+        </div>
+      </div>
+
+      <button class="btn-siguiente" id="btnSiguiente">Siguiente ➜</button>
+    </div>
+
+    <!-- PANTALLA FINAL -->
+    <div class="pantalla-final" id="pantallaFinal">
+      <div class="estrellas" id="estrellasFinal">
+        <span>⭐</span><span>⭐</span><span>⭐</span>
+      </div>
+      <div class="puntaje-final">Obtuviste <span id="puntajeFinalNum">0</span> de <span id="puntajeFinalMax">150</span> puntos</div>
+      <div class="mensaje-final" id="mensajeFinal">
+        ¡Lo hiciste genial! Recuerda: cada pequeña acción ayuda a cuidar nuestro planeta. 🌍💚
+      </div>
+      <button class="btn-reiniciar" id="btnReiniciar">🔄 Jugar de nuevo</button>
+    </div>
+
+    <div class="pasto-decor"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  const preguntas = [
+    { icono:"🗑️", texto:"Tirar basura al río", respuesta:false,
+      explicacionCorrecta:"Tirar basura al río contamina el agua y hace daño a los peces y a todos los animales que viven ahí.",
+      explicacionIncorrecta:"Tirar basura al río contamina el agua y hace daño a los peces y a todos los animales que viven ahí." },
+    { icono:"🌳", texto:"Plantar un árbol", respuesta:true,
+      explicacionCorrecta:"Plantar un árbol le da un hogar a muchos animales y produce el oxígeno que respiramos.",
+      explicacionIncorrecta:"Plantar un árbol sí ayuda: le da un hogar a muchos animales y produce el oxígeno que respiramos." },
+    { icono:"🚰", texto:"Cerrar la llave mientras te cepillas los dientes", respuesta:true,
+      explicacionCorrecta:"Cerrar la llave ahorra muchísima agua, un recurso muy valioso para todos los seres vivos.",
+      explicacionIncorrecta:"Cerrar la llave sí ayuda: ahorra muchísima agua, un recurso muy valioso para todos los seres vivos." },
+    { icono:"🔥", texto:"Quemar la basura", respuesta:false,
+      explicacionCorrecta:"Quemar la basura llena el aire de humo tóxico que hace daño a las personas y a los animales.",
+      explicacionIncorrecta:"Quemar la basura llena el aire de humo tóxico que hace daño a las personas y a los animales." },
+    { icono:"♻️", texto:"Reciclar papel", respuesta:true,
+      explicacionCorrecta:"Reciclar papel ayuda a salvar árboles y a que se produzca menos basura.",
+      explicacionIncorrecta:"Reciclar papel sí ayuda: salva árboles y hace que se produzca menos basura." },
+    { icono:"🐶", texto:"Cuidar a los animales", respuesta:true,
+      explicacionCorrecta:"Cuidar a los animales los mantiene sanos y felices, y protege el equilibrio de la naturaleza.",
+      explicacionIncorrecta:"Cuidar a los animales sí ayuda: los mantiene sanos y felices y protege el equilibrio de la naturaleza." },
+    { icono:"💧", texto:"Dejar la llave abierta sin usarla", respuesta:false,
+      explicacionCorrecta:"Dejar la llave abierta desperdicia el agua que muchas personas y animales necesitan.",
+      explicacionIncorrecta:"Dejar la llave abierta desperdicia el agua que muchas personas y animales necesitan." },
+    { icono:"🗂️", texto:"Separar la basura orgánica de la inorgánica", respuesta:true,
+      explicacionCorrecta:"Separar los residuos facilita reciclar y reduce la basura que va a la naturaleza.",
+      explicacionIncorrecta:"Separar los residuos sí ayuda: facilita reciclar y reduce la basura que va a la naturaleza." },
+    { icono:"💡", texto:"Apagar la luz cuando no la necesitas", respuesta:true,
+      explicacionCorrecta:"Apagar la luz ahorra energía y ayuda a cuidar los recursos del planeta.",
+      explicacionIncorrecta:"Apagar la luz sí ayuda: ahorra energía y cuida los recursos del planeta." },
+    { icono:"🪓", texto:"Cortar árboles sin necesidad", respuesta:false,
+      explicacionCorrecta:"Cortar árboles sin necesidad destruye el hogar de muchos animales y contamina el aire.",
+      explicacionIncorrecta:"Cortar árboles sin necesidad destruye el hogar de muchos animales y contamina el aire." },
+    { icono:"🥤", texto:"Usar el mismo vaso muchas veces en vez de uno desechable", respuesta:true,
+      explicacionCorrecta:"Reutilizar objetos genera menos basura y cuida los recursos naturales.",
+      explicacionIncorrecta:"Reutilizar objetos sí ayuda: genera menos basura y cuida los recursos naturales." },
+    { icono:"🧺", texto:"Dejar basura tirada en el parque después de un picnic", respuesta:false,
+      explicacionCorrecta:"Dejar basura en el parque ensucia la naturaleza y puede hacer daño a los animales.",
+      explicacionIncorrecta:"Dejar basura en el parque ensucia la naturaleza y puede hacer daño a los animales." },
+    { icono:"🌱", texto:"Sembrar plantas en el jardín", respuesta:true,
+      explicacionCorrecta:"Sembrar plantas embellece el ambiente y da alimento y hogar a insectos y aves.",
+      explicacionIncorrecta:"Sembrar plantas sí ayuda: embellece el ambiente y da alimento y hogar a insectos y aves." },
+    { icono:"🛍️", texto:"Usar muchas bolsas de plástico", respuesta:false,
+      explicacionCorrecta:"Las bolsas de plástico tardan cientos de años en desaparecer y dañan a los animales marinos.",
+      explicacionIncorrecta:"Las bolsas de plástico tardan cientos de años en desaparecer y dañan a los animales marinos." },
+    { icono:"🚲", texto:"Usar la bicicleta o caminar en vez del carro", respuesta:true,
+      explicacionCorrecta:"Caminar o usar la bicicleta contamina menos el aire que usar el carro.",
+      explicacionIncorrecta:"Caminar o usar la bicicleta sí ayuda: contamina menos el aire que usar el carro." }
+  ];
+
+  const felicitaciones = ["¡Excelente!", "¡Muy bien!", "¡Sigue así!", "¡Genial!", "¡Lo lograste!", "¡Súper!"];
+  const animos = ["¡Casi!", "¡Buen intento!", "¡Sigue aprendiendo!", "¡No pasa nada!"];
+
+  let indice = 0;
+  let puntaje = 0;
+  const PUNTOS_POR_ACIERTO = 10;
+
+  const elNumeroPregunta = document.getElementById('numeroPregunta');
+  const elIconoPregunta = document.getElementById('iconoPregunta');
+  const elTextoPregunta = document.getElementById('textoPregunta');
+  const btnVerdadero = document.getElementById('btnVerdadero');
+  const btnFalso = document.getElementById('btnFalso');
+  const elRetro = document.getElementById('retro');
+  const elRetroIcono = document.getElementById('retroIcono');
+  const elRetroTitulo = document.getElementById('retroTitulo');
+  const elRetroExplicacion = document.getElementById('retroExplicacion');
+  const btnSiguiente = document.getElementById('btnSiguiente');
+  const elProgresoRelleno = document.getElementById('progresoRelleno');
+  const elPuntajeActual = document.getElementById('puntajeActual');
+  const pantallaJuego = document.getElementById('pantallaJuego');
+  const pantallaFinal = document.getElementById('pantallaFinal');
+  const marco = document.getElementById('marco');
+  const btnReiniciar = document.getElementById('btnReiniciar');
+
+  const caras = {
+    normal: document.getElementById('cara-normal'),
+    feliz: document.getElementById('cara-feliz'),
+    triste: document.getElementById('cara-triste'),
+    genial: document.getElementById('cara-genial')
+  };
+
+  function mostrarCara(nombre){
+    Object.keys(caras).forEach(k => caras[k].style.display = (k === nombre) ? 'inline' : 'none');
+  }
+
+  /* ---------- Sonidos con Web Audio API (sin archivos externos) ---------- */
+  let audioCtx = null;
+  function obtenerContextoAudio(){
+    if (!audioCtx){
+      try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch(e){ audioCtx = null; }
+    }
+    return audioCtx;
+  }
+
+  function tono(frecuencia, inicio, duracion, tipo, volumen){
+    const ctx = obtenerContextoAudio();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = tipo || 'sine';
+    osc.frequency.value = frecuencia;
+    gain.gain.setValueAtTime(0, ctx.currentTime + inicio);
+    gain.gain.linearRampToValueAtTime(volumen, ctx.currentTime + inicio + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + inicio + duracion);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(ctx.currentTime + inicio);
+    osc.stop(ctx.currentTime + inicio + duracion + 0.05);
+  }
+
+  function sonidoCorrecto(){
+    tono(523.25, 0, 0.14, 'triangle', 0.22);
+    tono(659.25, 0.13, 0.14, 'triangle', 0.22);
+    tono(783.99, 0.26, 0.22, 'triangle', 0.24);
+  }
+  function sonidoIncorrecto(){
+    tono(300, 0, 0.18, 'sawtooth', 0.14);
+    tono(220, 0.16, 0.24, 'sawtooth', 0.14);
+  }
+  function sonidoFinal(){
+    tono(523.25, 0, 0.14, 'triangle', 0.2);
+    tono(659.25, 0.14, 0.14, 'triangle', 0.2);
+    tono(783.99, 0.28, 0.14, 'triangle', 0.2);
+    tono(1046.5, 0.42, 0.3, 'triangle', 0.22);
+  }
+
+  /* ---------- Lógica del juego ---------- */
+
+  function cargarPregunta(){
+    const p = preguntas[indice];
+    elNumeroPregunta.textContent = `Pregunta ${indice + 1} de ${preguntas.length}`;
+    elIconoPregunta.textContent = p.icono;
+    elTextoPregunta.textContent = p.texto;
+    elProgresoRelleno.style.width = `${(indice / preguntas.length) * 100}%`;
+    elPuntajeActual.textContent = puntaje;
+
+    elRetro.classList.remove('mostrar');
+    btnSiguiente.classList.remove('mostrar');
+    btnVerdadero.disabled = false;
+    btnFalso.disabled = false;
+    mostrarCara('normal');
+  }
+
+  function responder(respuestaUsuario){
+    const p = preguntas[indice];
+    const esCorrecta = (respuestaUsuario === p.respuesta);
+
+    btnVerdadero.disabled = true;
+    btnFalso.disabled = true;
+
+    if (esCorrecta){
+      puntaje += PUNTOS_POR_ACIERTO;
+      elPuntajeActual.textContent = puntaje;
+      const felicitacion = felicitaciones[Math.floor(Math.random() * felicitaciones.length)];
+      elRetro.className = 'retro retro-correcta mostrar';
+      elRetroIcono.textContent = '🎉';
+      elRetroTitulo.textContent = `${felicitacion} +${PUNTOS_POR_ACIERTO} puntos`;
+      elRetroExplicacion.textContent = p.explicacionCorrecta;
+      mostrarCara('feliz');
+      marco.classList.remove('tiembla');
+      marco.classList.add('rebota');
+      sonidoCorrecto();
+    } else {
+      const animo = animos[Math.floor(Math.random() * animos.length)];
+      elRetro.className = 'retro retro-incorrecta mostrar';
+      elRetroIcono.textContent = '🤔';
+      elRetroTitulo.textContent = animo;
+      elRetroExplicacion.textContent = p.explicacionIncorrecta;
+      mostrarCara('triste');
+      marco.classList.remove('rebota');
+      marco.classList.add('tiembla');
+      sonidoIncorrecto();
+    }
+
+    setTimeout(() => {
+      marco.classList.remove('rebota', 'tiembla');
+    }, 550);
+
+    btnSiguiente.classList.add('mostrar');
+  }
+
+  function siguientePregunta(){
+    indice++;
+    if (indice < preguntas.length){
+      cargarPregunta();
+    } else {
+      mostrarFinal();
+    }
+  }
+
+  function mostrarFinal(){
+    elProgresoRelleno.style.width = '100%';
+    pantallaJuego.classList.add('oculto');
+    pantallaFinal.classList.add('mostrar');
+    sonidoFinal();
+    mostrarCara('genial');
+
+    const maximo = preguntas.length * PUNTOS_POR_ACIERTO;
+    document.getElementById('puntajeFinalNum').textContent = puntaje;
+    document.getElementById('puntajeFinalMax').textContent = maximo;
+
+    const porcentaje = puntaje / maximo;
+    let numEstrellas = 1;
+    if (porcentaje >= 0.85) numEstrellas = 3;
+    else if (porcentaje >= 0.5) numEstrellas = 2;
+
+    const contEstrellas = document.getElementById('estrellasFinal');
+    contEstrellas.innerHTML = '';
+    for (let i = 0; i < 3; i++){
+      const span = document.createElement('span');
+      span.textContent = '⭐';
+      if (i < numEstrellas) span.classList.add('activa');
+      contEstrellas.appendChild(span);
+    }
+
+    const mensajes = [
+      "¡Sigue practicando! Cada acción cuenta para cuidar nuestro planeta. 🌍💚",
+      "¡Muy buen trabajo! Recuerda cuidar el agua, los árboles y los animales todos los días. 🌳💧🐾",
+      "¡Eres un campeón o campeona de la naturaleza! Cuidemos el planeta todos los días. 🌎🏆"
+    ];
+    document.getElementById('mensajeFinal').textContent = mensajes[numEstrellas - 1];
+  }
+
+  function reiniciarJuego(){
+    indice = 0;
+    puntaje = 0;
+    pantallaFinal.classList.remove('mostrar');
+    pantallaJuego.classList.remove('oculto');
+    cargarPregunta();
+  }
+
+  btnVerdadero.addEventListener('click', () => responder(true));
+  btnFalso.addEventListener('click', () => responder(false));
+  btnSiguiente.addEventListener('click', siguientePregunta);
+  btnReiniciar.addEventListener('click', reiniciarJuego);
+
+  cargarPregunta();
+})();
+</script>
+
+</body>
+</html>
